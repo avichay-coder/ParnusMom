@@ -139,6 +139,9 @@ td { padding: 11px 0; border-bottom: 1px solid var(--line); }
 .phone { font-family: var(--font-display); font-size: 32px; direction: ltr; unicode-bidi: isolate; user-select: all; }
 .copybtn { font: inherit; font-size: 14px; font-weight: 700; padding: 7px 16px; border-radius: 6px; border: 2px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; }
 .copybtn:hover { border-color: var(--red); }
+.alt-label { margin-top: 18px; }
+.alt-send { display: block; margin: 10px 0 4px; font-size: 15px; font-weight: 700; color: var(--fg); text-align: center; text-decoration: underline; text-underline-offset: 3px; }
+.alt-send:hover { color: var(--red); }
 
 /* faq */
 .faq { margin-top: 28px; max-width: 760px; }
@@ -683,6 +686,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           <ul id="errList"></ul>
         </div>
         <a class="btn primary send" id="waBtn" href="#checkout" target="_blank" rel="noopener noreferrer">שליחת ההזמנה בוואטסאפ</a>
+        <a class="alt-send" id="waBtn2" href="#checkout" target="_blank" rel="noopener noreferrer">אין מענה? שליחה למספר השני <bdi dir="ltr">052-459-8979</bdi></a>
         <p class="okmsg" id="sent" role="status" hidden>וואטסאפ נפתח עם ההזמנה. לחצו שם על שליחה כדי להשלים.</p>
         <button class="btn ghost" type="button" id="copyOrder" disabled>העתקת ההזמנה</button>
         <details class="prev">
@@ -737,6 +741,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
         <div class="copyrow">
           <span class="phone" id="phone">052-661-8395</span>
           <button class="copybtn" type="button" id="copy">העתקת המספר</button>
+        </div>
+        <div class="label alt-label">אין מענה? מספר נוסף</div>
+        <div class="copyrow">
+          <span class="phone" id="phone2">052-459-8979</span>
+          <button class="copybtn" type="button" id="copy2">העתקת המספר</button>
         </div>
       </div>
     </div>

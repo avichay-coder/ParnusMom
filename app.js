@@ -3,6 +3,7 @@
   document.documentElement.setAttribute('lang', 'he');
 
   var PHONE = '972526618395';
+  var PHONE2 = '972524598979'; // מספר גיבוי למקרה שאין מענה במספר הראשון
   var rows = [].slice.call(document.querySelectorAll('#menuList [data-id]'));
   var rowById = {};
   var qty = {};
@@ -17,7 +18,7 @@
   function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 
   var deliver = $('mDeliver'), pickup = $('mPickup'), town = $('town');
-  var lines = $('lines'), rlines = $('rlines'), out = $('out'), copyOrder = $('copyOrder'), wa = $('waBtn');
+  var lines = $('lines'), rlines = $('rlines'), out = $('out'), copyOrder = $('copyOrder'), wa = $('waBtn'), wa2 = $('waBtn2');
 
   // menu steppers
   rows.forEach(function (row) {
@@ -173,6 +174,7 @@
     buildText(text, sub, fee, count);
     var errs = validate();
     wa.href = errs.length === 0 ? 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(out.value) : '#checkout';
+    wa2.href = errs.length === 0 ? 'https://wa.me/' + PHONE2 + '?text=' + encodeURIComponent(out.value) : '#checkout';
     if (attempted) showErrors(errs, false);
     updateBar();
   }
@@ -216,7 +218,7 @@
   deliver.addEventListener('change', syncMethod);
   pickup.addEventListener('change', syncMethod);
 
-  wa.addEventListener('click', function (e) {
+  function onSend(e) {
     var errs = validate();
     if (errs.length) {
       e.preventDefault();
@@ -228,7 +230,9 @@
       return;
     }
     $('sent').hidden = false;
-  });
+  }
+  wa.addEventListener('click', onSend);
+  wa2.addEventListener('click', onSend);
 
   function copyText(src, btn, idle) {
     function done() { btn.textContent = 'הועתק'; setTimeout(function () { btn.textContent = idle; }, 1800); }
@@ -238,11 +242,13 @@
   }
   copyOrder.addEventListener('click', function () { copyText(out, copyOrder, 'העתקת ההזמנה'); });
 
-  var phone = $('phone'), cbtn = $('copy');
-  cbtn.addEventListener('click', function () {
-    function done() { cbtn.textContent = 'הועתק'; setTimeout(function () { cbtn.textContent = 'העתקת המספר'; }, 1800); }
-    function fallback() { var r = document.createRange(); r.selectNodeContents(phone); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
-    try { navigator.clipboard.writeText(phone.textContent).then(done, fallback); } catch (e) { fallback(); }
+  [['phone', 'copy'], ['phone2', 'copy2']].forEach(function (pair) {
+    var phone = $(pair[0]), cbtn = $(pair[1]);
+    cbtn.addEventListener('click', function () {
+      function done() { cbtn.textContent = 'הועתק'; setTimeout(function () { cbtn.textContent = 'העתקת המספר'; }, 1800); }
+      function fallback() { var r = document.createRange(); r.selectNodeContents(phone); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+      try { navigator.clipboard.writeText(phone.textContent).then(done, fallback); } catch (e) { fallback(); }
+    });
   });
 
   var tabs = [].slice.call(document.querySelectorAll('.tab'));
