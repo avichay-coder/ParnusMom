@@ -177,6 +177,36 @@
     wa2.href = errs.length === 0 ? 'https://wa.me/' + PHONE2 + '?text=' + encodeURIComponent(out.value) : '#checkout';
     if (attempted) showErrors(errs, false);
     updateBar();
+    saveDraft();
+  }
+
+  // שמירת ההזמנה בדפדפן, כדי שלא תימחק אם יוצאים מהדף (למשל לוואטסאפ) וחוזרים
+  var DRAFT_KEY = 'parnus-order-v1', DRAFT_TTL = 2 * 24 * 3600 * 1000, restoring = false;
+  function saveDraft() {
+    if (restoring) return;
+    try {
+      var q = {}, any = false;
+      Object.keys(qty).forEach(function (id) { if (qty[id] > 0) { q[id] = qty[id]; any = true; } });
+      var opt = town.options[town.selectedIndex];
+      var d = { t: Date.now(), qty: q, pickup: pickup.checked, town: opt && opt.value ? opt.getAttribute('data-name') : '',
+        addr: $('addr').value, who: $('who').value, note: $('note').value };
+      if (!any && !d.addr && !d.who && !d.note && !d.town) localStorage.removeItem(DRAFT_KEY);
+      else localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+    } catch (e) {}
+  }
+  function restoreDraft() {
+    var d;
+    try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { return; }
+    if (!d || typeof d !== 'object' || !(Date.now() - d.t < DRAFT_TTL)) return;
+    restoring = true;
+    if (d.qty) Object.keys(d.qty).forEach(function (id) {
+      var n = Math.floor(Number(d.qty[id]));
+      if (rowById[id] && n > 0) { qty[id] = Math.min(20, n); paintRow(rowById[id], id); }
+    });
+    if (d.pickup) { pickup.checked = true; deliver.checked = false; }
+    if (d.town) [].slice.call(town.options).forEach(function (o, i) { if (o.getAttribute('data-name') === d.town) town.selectedIndex = i; });
+    ['addr', 'who', 'note'].forEach(function (id) { if (typeof d[id] === 'string') $(id).value = d[id]; });
+    restoring = false;
   }
 
   function buildText(text, sub, fee, count) {
@@ -269,6 +299,7 @@
     }, { rootMargin: '0px 0px -25% 0px' }).observe($('checkout'));
   }
 
+  restoreDraft();
   syncMethod();
 })();
 
